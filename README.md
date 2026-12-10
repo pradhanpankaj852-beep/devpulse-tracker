@@ -1,26 +1,50 @@
-# DevPulse Bug Triage & SQL Analytics API
+# DevPulse — Bug Triage & SQL Analytics API
 
-A backend REST API built with **Python, FastAPI, and MySQL** to log application stack traces, classify error severity, record atomic bug resolutions, and aggregate project health metrics.
+A RESTful backend service built with **Python, FastAPI, Pydantic, and MySQL** that ingests Python stack traces, classifies error patterns, manages bug resolution lifecycles, and serves open vs. resolved bug metrics across normalized relational tables.
+
+---
+
+## Key Features
+
+- **Automated Stack-Trace Triage:** Parses and classifies incoming Python error logs (`ErrorLogRequest`) by exception type and severity.
+- **Bug Resolution Lifecycle:** Updates bug resolution states (`ResolveRequest`) cleanly via `PATCH` endpoints.
+- **Normalized Relational Schema:** Stores services, error logs, and resolution records across **3 normalized MySQL tables** with `FOREIGN KEY` constraints.
+- **Real-Time Triage Metrics:** Aggregates open vs. resolved bug counts and breakdown analytics through a dedicated summary endpoint.
+- **Interactive API Docs:** Automatic request validation via Pydantic and interactive testing through Swagger UI (`/docs`).
+
+---
 
 ## Tech Stack
-- **Backend:** Python 3.13, FastAPI, Pydantic, Uvicorn
-- **Database:** MySQL (`mysql-connector-python`)
 
-## Database Schema
-- `projects`: Tracks registered repositories.
-- `error_logs`: Stores raw tracebacks, classified severity (`ENUM`), root cause summaries, and `OPEN`/`RESOLVED` status.
-- `resolutions`: Stores 1-to-1 resolution notes (`UNIQUE` foreign key) linked to resolved logs.
+- **Backend:** Python, FastAPI, Pydantic, Uvicorn
+- **Database:** MySQL (Normalized Tables, Foreign Keys, SQL Aggregation Queries)
+- **Tools:** Git, GitHub, Swagger / OpenAPI
+
+---
 
 ## API Endpoints
-- `POST /logs/analyze` — Classifies a raw traceback and logs it under a project.
-- `PATCH /logs/{log_id}/resolve` — Atomically records a fix in `resolutions` and updates `error_logs` to `RESOLVED`.
-- `GET /analytics/summary` — Uses `LEFT JOIN`, `GROUP BY`, and conditional `SUM(CASE WHEN ...)` to return total, open, and resolved error counts per project.
 
-## How to Run
-1. Run `schema.sql` in MySQL to set up `devpulse_db`.
-2. Install dependencies: `pip install fastapi uvicorn mysql-connector-python`
-3. Set your database password and start the server:
-   ```powershell
-   $env:DB_PASSWORD="your_mysql_password"
-   uvicorn devpulse_api:app --reload
-   ```
+| Method | Endpoint | Summary | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/logs/analyze` | Analyze Error | Classifies an incoming Python stack trace and records the bug entry |
+| `PATCH` | `/logs/{log_id}/resolve` | Resolve Log | Marks a logged bug as resolved and stores resolution notes |
+| `GET` | `/analytics/summary` | Analytics Summary | Returns open vs. resolved bug counts and triage analytics |
+
+---
+
+## Screenshots
+
+### Swagger UI (`/docs`)
+![Swagger UI Endpoints](screenshots/swagger-ui.png)
+
+### Analytics Summary Response (`GET /analytics/summary`)
+![Analytics Summary Output](screenshots/api-response.png)
+
+---
+
+## Local Setup & Installation
+
+### 1. Clone the Repository
+```bash
+git clone [https://github.com/pradhanpankaj852-beep/DevPulseTracker.git](https://github.com/pradhanpankaj852-beep/DevPulseTracker.git)
+cd DevPulseTracker
