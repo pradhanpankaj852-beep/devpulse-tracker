@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevPulse — Bug Triage &amp; Error Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1>DevPulse</h1>
+        <p>Log errors, classify stack traces, and track bug resolutions.</p>
+      </div>
+      <div class="group-bar">
+        <button id="refresh-btn" class="btn btn-secondary" type="button">Refresh Summary</button>
+      </div>
+    </header>
+
+    <!-- Action Card (Tabbed) -->
+    <section class="card">
+      <div class="tabs" role="tablist" aria-label="Bug Triage Actions">
+        <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="analyze">
+          Report Error
+        </button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="resolve">
+          Resolve Issue
+        </button>
+      </div>
+
+      <!-- Analyze Error Form -> POST /logs/analyze -->
+      <form id="analyze-form" class="tab-panel active" data-panel="analyze">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="project-id">Project ID</label>
+            <input id="project-id" type="number" min="1" value="1" required />
+          </div>
+          <div class="field full">
+            <label for="raw-traceback">Error Traceback / Log Message</label>
+            <textarea id="raw-traceback" rows="5" placeholder="Paste the Python error traceback here..." required></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Log &amp; Classify</button>
+          <span id="analyze-status" class="status-msg" role="status"></span>
+        </div>
+      </form>
+
+      <!-- Resolve Error Form -> PATCH /logs/{log_id}/resolve -->
+      <form id="resolve-form" class="tab-panel" data-panel="resolve">
+        <p class="section-sub">Mark an open error log as fixed and record who resolved it.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="log-id">Issue / Log ID</label>
+            <input id="log-id" type="number" min="1" placeholder="e.g. 1" required />
+          </div>
+          <div class="field">
+            <label for="fixed-by">Resolved By</label>
+            <input id="fixed-by" type="text" placeholder="e.g. ShinChan" required />
+          </div>
+          <div class="field full">
+            <label for="fix-summary">Fix Summary</label>
+            <input id="fix-summary" type="text" placeholder="e.g. Added null check before parsing response" required />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Mark as Resolved</button>
+          <span id="resolve-status" class="status-msg" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Analytics Summary Card -->
+    <section class="card">
+      <h2 class="section-title">Triage Summary</h2>
+      <p class="section-sub">Live overview of logged and resolved errors across projects.</p>
+      <div id="summary-container" class="summary-output">
+        <p class="empty-state">Loading analytics summary...</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,8 +1,17 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from devpulse_db import DevPulseDB, ProjectNotFoundError, LogNotFoundError, LogAlreadyResolvedError
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="DevPulse Bug Triage API")
+    
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class ErrorLogRequest(BaseModel):
     project_id: int
